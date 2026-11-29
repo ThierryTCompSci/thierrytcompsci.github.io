@@ -164,9 +164,14 @@ function saveResponses() {
 function restoreResponses() {
   try {
     const stored = JSON.parse(sessionStorage.getItem(storageKey));
-    if (!Array.isArray(stored) || stored.length !== items.length) return;
+    if (!Array.isArray(stored)) return;
+    // Earlier Lessons 1–4 attempts included the removed eighth question.
+    const responses = setName === "foundations" && stored.length === 16 && items.length === 15
+      ? stored.filter((_, index) => index !== 7)
+      : stored;
+    if (responses.length !== items.length) return;
     for (const [index, item] of items.entries()) {
-      const response = stored[index];
+      const response = responses[index];
       if (!Array.isArray(response)) continue;
       for (const [fieldIndex, control] of item.controls.entries()) {
         if (control.type === "checkbox" || control.type === "radio") {

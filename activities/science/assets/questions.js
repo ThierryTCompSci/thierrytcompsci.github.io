@@ -63,13 +63,6 @@ const lessonData = {
           options: ["In the limewater", "Inside the tubing", "At the flame", "On the cobalt chloride paper"],
           answer: 2,
           why: "Combustion happens where the fuel burns. The funnel collects the gases made at the flame."
-        },
-        {
-          type: "choice",
-          prompt: "Which symbol equation shows complete combustion of methane and has the same number of each atom on both sides?",
-          options: ["CH₄ + O₂ → CO₂ + H₂O", "CH₄ + 2O₂ → CO₂ + 2H₂O", "CH₄ + 2O₂ → CO + 2H₂O", "CH₄ + O₂ → CO₂ + 2H₂O"],
-          answer: 1,
-          why: "The balanced equation has one carbon atom, four hydrogen atoms and four oxygen atoms on each side."
         }
       ]
     },
