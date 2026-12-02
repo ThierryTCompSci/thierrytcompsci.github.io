@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122445">
+  <meta name="description" content="Ten self-checking Year 8 fair-testing scenarios on independent, dependent and controlled variables.">
+  <title>Fair Testing Practice | Year 8 Science</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Aptos", "Segoe UI", system-ui, sans-serif;
+      color: #17243b;
+      background: #f3f6fb;
+      --navy: #122445;
+      --ink: #17243b;
+      --muted: #465974;
+      --line: #d3deec;
+      --blue: #224eab;
+      --blue-dark: #193b87;
+      --blue-light: #edf3ff;
+      --green: #16543e;
+      line-height: 1.5;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    :focus-visible { outline: 3px solid #3b76d8; outline-offset: 3px; }
+    .skip { position: absolute; z-index: 3; left: .75rem; top: .75rem; transform: translateY(-180%); padding: .6rem .9rem; background: white; color: var(--blue-dark); }
+    .skip:focus { transform: none; }
+    .shell { width: min(1120px, calc(100% - 3rem)); margin-inline: auto; }
+    .topbar { background: white; border-bottom: 1px solid var(--line); }
+    .topbar .shell { min-height: 64px; display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+    .brand { display: flex; gap: .65rem; align-items: center; font-weight: 760; }
+    .brand-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: white; background: var(--blue-dark); }
+    .topbar a:not(.skip) { color: var(--blue-dark); font-size: .92rem; font-weight: 650; text-underline-offset: .2em; }
+    .intro { background: var(--navy); color: white; border-radius: 18px; padding: 27px 32px 28px; margin-block: 25px 22px; }
+    .kicker { margin: 0 0 .25rem; color: #bed6ff; font-size: .88rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(2.1rem, 5vw, 3.45rem); line-height: 1.08; letter-spacing: -.05em; }
+    .intro > p:last-of-type { margin: .6rem 0 1.15rem; color: #e4edfc; }
+    .roles { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; margin: 0; }
+    .roles > div { background: #1c365d; border: 1px solid #3f587e; border-radius: 9px; padding: .55rem .8rem; }
+    .roles dt { font-weight: 740; color: #fff; }
+    .roles dd { margin: 0; color: #dbe8fb; font-size: .92rem; }
+    .layout { display: grid; grid-template-columns: minmax(0,1fr) 248px; gap: 20px; align-items: start; }
+    .card, .sidebar { border: 1px solid var(--line); background: white; border-radius: 15px; }
+    .card { overflow: clip; }
+    .card-header { padding: 20px 24px 18px; border-bottom: 1px solid var(--line); background: #f9fbff; }
+    .case-count { color: var(--blue-dark); font-size: .9rem; font-weight: 750; margin: 0 0 .2rem; }
+    .card h2 { margin: 0 0 .45rem; line-height: 1.16; font-size: clamp(1.45rem, 4vw, 2rem); letter-spacing: -.028em; }
+    .scenario { margin: 0; max-width: 62ch; }
+    .answers { margin: 0; border: 0; min-width: 0; padding: 15px 24px 20px; }
+    .instruction { color: var(--muted); font-size: .95rem; margin: 0 0 .5rem; }
+    .row { display: grid; grid-template-columns: minmax(0,1fr) minmax(11.25rem,.74fr); align-items: center; column-gap: .9rem; padding: .52rem 0; }
+    .row + .row { border-top: 1px solid #e6edf6; }
+    .row label { font-weight: 675; }
+    .row select {
+      width: 100%; min-width: 0; min-height: 42px; padding: .38rem 2rem .38rem .62rem;
+      border: 1px solid #8194ae; border-radius: 7px; color: var(--ink);
+      appearance: none; background: white;
+      background-image: linear-gradient(45deg, transparent 50%, #496488 50%), linear-gradient(135deg, #496488 50%, transparent 50%);
+      background-size: 5px 5px; background-repeat: no-repeat;
+      background-position: calc(100% - 15px) 51%, calc(100% - 10px) 51%;
+    }
+    .row[data-result="correct"] select { border-color: #34785f; background-color: #f0fbf4; }
+    .row[data-result="retry"] select { border-color: #a85830; background-color: #fff7f0; }
+    .row-note { grid-column: 1 / -1; margin: .3rem 0 0; font-size: .89rem; color: var(--muted); }
+    .row[data-result="correct"] .row-note { color: var(--green); }
+    .row[data-result="retry"] .row-note { color: #813b19; }
+    .result { margin: .65rem 0 0; padding: .53rem .75rem; border-radius: 7px; font-size: .94rem; font-weight: 700; background: var(--blue-light); color: var(--blue-dark); }
+    .result[data-pass="true"] { background: #e8f6ef; color: var(--green); }
+    .check {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 45px;
+      padding: .45rem 1.12rem; margin-top: .65rem; border: 1px solid transparent; border-radius: 8px;
+      color: white; background: var(--blue); font-weight: 750;
+    }
+    .check:hover { background: var(--blue-dark); }
+    .sidebar { padding: 18px; position: sticky; top: 16px; }
+    .sidebar h2 { font-size: 1.08rem; margin: 0; }
+    .sidebar p { margin: .3rem 0 .55rem; font-size: .93rem; color: var(--muted); }
+    progress { display: block; width: 100%; height: .58rem; margin-bottom: .95rem; border: 0; border-radius: 20px; background: #e7edf7; accent-color: var(--blue); }
+    progress::-webkit-progress-bar { background: #e7edf7; border-radius: 20px; }
+    progress::-webkit-progress-value { background: var(--blue); border-radius: 20px; }
+    progress::-moz-progress-bar { background: var(--blue); border-radius: 20px; }
+    .scenario-nav { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; }
+    .scenario-nav button { border: 1px solid var(--line); border-radius: 7px; background: white; color: var(--blue-dark); font-weight: 720; min-height: 38px; padding: .25rem; }
+    .scenario-nav button[data-complete="true"] { background: #e8f6ef; color: var(--green); border-color: #8ebb9f; }
+    .scenario-nav button[aria-current="step"] { box-shadow: inset 0 0 0 1px var(--blue); border-color: var(--blue); background: #eaf1ff; }
+    .scenario-nav button:hover { border-color: var(--blue); }
+    .paging { display: flex; justify-content: space-between; gap: .6rem; padding: .75rem 0 0; }
+    .paging button { border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--blue-dark); min-height: 43px; padding: .4rem .8rem; font-weight: 700; }
+    .paging button:hover:not(:disabled) { border-color: var(--blue); }
+    .paging button:disabled { opacity: .53; }
+    footer { border-top: 1px solid var(--line); margin-block: 22px 18px; padding-top: 12px; font-size: .9rem; color: var(--muted); }
+    @media (max-width: 770px) {
+      .layout { grid-template-columns: minmax(0,1fr); gap: 13px; }
+      .sidebar { position: static; order: -1; display: grid; grid-template-columns: minmax(0,1fr) minmax(10.5rem,1fr); align-items: center; gap: 12px; padding: 13px; }
+      .sidebar progress { margin-bottom: 0; }
+      .scenario-nav button { min-height: 36px; }
+    }
+    @media (max-width: 530px) {
+      .shell { width: calc(100% - 1.5rem); }
+      .topbar .shell { min-height: 55px; }
+      .brand { gap: .4rem; font-size: .88rem; }
+      .brand-icon { width: 29px; height: 29px; }
+      .topbar a:not(.skip) { font-size: .82rem; }
+      .intro { padding: 19px 15px; margin-block: 15px 14px; }
+      .roles { grid-template-columns: 1fr; gap: .36rem; }
+      .roles > div { display: flex; justify-content: space-between; gap: .4rem; padding: .35rem .5rem; }
+      .roles dt, .roles dd { font-size: .88rem; }
+      .roles dd { text-align: right; }
+      .card-header { padding: 14px 14px 12px; }
+      .answers { padding: 12px 14px 15px; }
+      .row { grid-template-columns: minmax(0,1fr); gap: .32rem; }
+      .row-note { margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="skip" href="#practice">Skip to scenarios</a>
+    <div class="shell">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">C</span> Year 8 Chemistry</div>
+      <a id="lesson-link" href="lessons-5-7.html">Lessons 5–7</a>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="kicker">Lesson 5 · Fair testing</p>
+      <h1 id="page-title">Spot the variables</h1>
+      <p>Read each investigation. Choose a role for every variable, then check your answers.</p>
+      <dl class="roles">
+        <div><dt>Independent</dt><dd>What you change</dd></div>
+        <div><dt>Dependent</dt><dd>What you measure</dd></div>
+        <div><dt>Controlled</dt><dd>What you keep the same</dd></div>
+      </dl>
+    </section>
+    <noscript><p>Enable JavaScript in your browser to use the exercises.</p></noscript>
+    <div class="layout" id="practice" hidden>
+      <div>
+        <div id="scenario-list"></div>
+        <nav class="paging" aria-label="Previous or next scenario">
+          <button type="button" id="previous">Previous scenario</button>
+          <button type="button" id="next">Next scenario</button>
+        </nav>
+      </div>
+      <aside class="sidebar">
+        <div>
+          <h2>Scenarios</h2>
+          <p id="progress-text" aria-live="polite">0 of 10 correct</p>
+          <progress id="progress" max="10" value="0" aria-label="Scenarios fully correct"></progress>
+        </div>
+        <nav id="scenario-nav" class="scenario-nav" aria-label="Jump to a scenario"></nav>
+      </aside>
+    </div>
+    <footer>Year 8 Chemistry · Working scientifically</footer>
+  </main>
+  <script>
+    "use strict";
+
+    const scenarios = [
+      {
+        title: "Candle height",
+        stem: "A class sets tea light flames at different starting heights inside identical jars. Students time how long each flame stays alight after it is covered. They use the same type of tea light and the same exposed wick length.",
+        variables: [
+          ["Jar size", "controlled", "Every trial uses the same size jar."],
+          ["Starting height of the flame", "independent", "The class deliberately sets the flames at different heights."],
+          ["Time until the flame goes out", "dependent", "The class records this time for each trial."],
+          ["Exposed wick length", "controlled", "The exposed wick is the same length each time."],
+          ["Type of tea light", "controlled", "The class uses the same type of tea light throughout."]
+        ]
+      },
+      {
+        title: "Toy car on a ramp",
+        stem: "Maya uses the same toy car on a ramp set at three different angles. She records how far the car travels along the floor after leaving the ramp. The car starts at the same mark on the ramp, and the floor surface stays the same.",
+        variables: [
+          ["Distance travelled along the floor", "dependent", "Maya measures this distance after each run."],
+          ["Toy car used", "controlled", "Maya uses the same car in every run."],
+          ["Angle of the ramp", "independent", "Maya deliberately adjusts the ramp angle."],
+          ["Starting mark on the ramp", "controlled", "Maya releases the car from the same mark each time."],
+          ["Floor surface", "controlled", "Every run ends on the same surface."]
+        ]
+      },
+      {
+        title: "Sugar dissolving",
+        stem: "Ben adds sugar to beakers of water at different temperatures. He times how long the sugar takes to dissolve completely. Each beaker contains the same volume of water and the same mass of sugar. He stirs at the same rate each time.",
+        variables: [
+          ["Mass of sugar", "controlled", "Each beaker gets the same mass of sugar."],
+          ["Time taken for the sugar to dissolve", "dependent", "This is the result Ben records with a timer."],
+          ["Volume of water", "controlled", "Each beaker contains the same volume of water."],
+          ["Starting water temperature", "independent", "Ben deliberately starts each test at a different water temperature."],
+          ["Stirring rate", "controlled", "Ben uses the same stirring rate throughout."]
+        ]
+      },
+      {
+        title: "Light and seedling growth",
+        stem: "Aisha gives groups of bean seedlings 4, 8 or 12 hours of light per day. She measures how much taller each seedling becomes over two weeks. Each group gets the same amount of water and grows in the same type of soil.",
+        variables: [
+          ["Hours of light per day", "independent", "Aisha sets different daily light durations."],
+          ["Amount of water", "controlled", "All groups receive the same amount of water."],
+          ["Type of soil", "controlled", "Aisha uses the same type of soil for all groups."],
+          ["Increase in seedling height", "dependent", "Aisha records how much each seedling grows."]
+        ]
+      },
+      {
+        title: "Paper helicopters",
+        stem: "Leo makes paper helicopters with different rotor blade lengths. He drops them from the same height and records how long each takes to reach the floor. All helicopters are made from the same type of paper and carry the same size paper clip.",
+        variables: [
+          ["Drop height", "controlled", "Leo releases every helicopter from the same height."],
+          ["Type of paper", "controlled", "Every helicopter is made from the same type of paper."],
+          ["Rotor blade length", "independent", "Leo makes the rotor blades in different lengths on purpose."],
+          ["Time taken to reach the floor", "dependent", "Leo measures the time between release and landing."],
+          ["Paper clip size", "controlled", "Leo uses the same size clip on each helicopter."]
+        ]
+      },
+      {
+        title: "Keeping water warm",
+        stem: "Sofia wraps identical cups in one, two or three layers of the same insulating material. Each cup contains the same volume of water at the same starting temperature. After ten minutes, she records how many degrees the water in each cup has cooled.",
+        variables: [
+          ["Temperature drop after ten minutes", "dependent", "Sofia uses the starting and final readings to find the temperature drop."],
+          ["Number of layers of insulation", "independent", "Sofia deliberately changes the number of layers on each cup."],
+          ["Starting water temperature", "controlled", "The water in all cups starts at the same temperature."],
+          ["Volume of water", "controlled", "Each cup holds the same volume of water."]
+        ]
+      },
+      {
+        title: "Magnets and paper clips",
+        stem: "A group stacks one, two or three identical magnets. They record how many paper clips each stack lifts using the same lifting method. All the paper clips are the same size, and the magnets are all the same type.",
+        variables: [
+          ["Size of each paper clip", "controlled", "The group uses paper clips of the same size."],
+          ["Number of identical magnets in a stack", "independent", "The group deliberately changes how many magnets it stacks."],
+          ["Number of paper clips lifted", "dependent", "Counting the clips gives the result for each trial."],
+          ["Lifting method", "controlled", "The group uses the same method for every stack."]
+        ]
+      },
+      {
+        title: "How high does a ball bounce?",
+        stem: "Ravi releases the same ball from three different heights. He measures the height of the first bounce. He drops the ball onto the same floor and lets it go without pushing it in every trial.",
+        variables: [
+          ["Height of the first bounce", "dependent", "Ravi records how high the ball bounces."],
+          ["Floor surface", "controlled", "The surface the ball hits stays the same."],
+          ["Height the ball is released from", "independent", "Ravi chooses a different release height for each test condition."],
+          ["Ball used", "controlled", "Ravi uses the same ball for every trial."]
+        ]
+      },
+      {
+        title: "Water evaporating",
+        stem: "Freya pours the same starting volume of water into dishes that expose different surface areas of water to the air. She keeps the room temperature the same and uses dishes made of the same material. After one day, she measures the volume of water left in each dish.",
+        variables: [
+          ["Dish material", "controlled", "All dishes are made of the same material."],
+          ["Volume of water left after one day", "dependent", "Freya measures how much water remains in each dish."],
+          ["Starting volume of water", "controlled", "Freya pours the same volume of water into each dish before timing."],
+          ["Exposed surface area of the water", "independent", "Freya chooses dishes that expose different areas of water to the air."],
+          ["Room temperature", "controlled", "The room temperature stays the same."]
+        ]
+      },
+      {
+        title: "Stretching an elastic band",
+        stem: "Nina hangs different masses from an elastic band and measures how much longer it becomes each time. She uses the same elastic band and waits the same amount of time before taking every measurement.",
+        variables: [
+          ["Mass hung from the band", "independent", "Nina deliberately changes the mass she hangs from the band."],
+          ["Waiting time before measuring", "controlled", "Nina waits the same length of time for each reading."],
+          ["Increase in the band’s length", "dependent", "Nina measures the extension produced by each mass."],
+          ["Elastic band used", "controlled", "The same elastic band is used throughout."]
+        ]
+      }
+    ];
+
+    const roles = [
+      ["independent", "Independent variable"],
+      ["dependent", "Dependent variable"],
+      ["controlled", "Controlled variable"]
+    ];
+    const practice = document.querySelector("#practice");
+    const list = document.querySelector("#scenario-list");
+    const nav = document.querySelector("#scenario-nav");
+    const progress = document.querySelector("#progress");
+    const progressText = document.querySelector("#progress-text");
+    const previous = document.querySelector("#previous");
+    const next = document.querySelector("#next");
+    const completed = new Set();
+    let active = 0;
+
+    // The downloadable copy stands on its own when opened as a local file.
+    if (location.protocol === "file:") document.querySelector("#lesson-link").hidden = true;
+
+    function el(tag, attrs = {}, children = []) {
+      const element = document.createElement(tag);
+      for (const [name, value] of Object.entries(attrs)) {
+        if (name === "text") element.textContent = value;
+        else element.setAttribute(name, value);
+      }
+      element.append(...children);
+      return element;
+    }
+
+    function updateProgress() {
+      progress.value = completed.size;
+      progressText.textContent = `${completed.size} of ${scenarios.length} scenarios correct`;
+      for (const [index, button] of buttons.entries()) {
+        const isComplete = completed.has(index);
+        button.dataset.complete = String(isComplete);
+        button.setAttribute("aria-label", `Scenario ${index + 1}: ${scenarios[index].title}${isComplete ? ", correct" : ""}`);
+      }
+    }
+
+    function recordResult(item, state, message) {
+      item.row.dataset.result = state;
+      item.note.textContent = message;
+      item.note.hidden = false;
+    }
+
+    function renderScenario(scenario, index) {
+      const id = `scenario-${index + 1}`;
+      const title = el("h2", { id: `${id}-title`, tabindex: "-1", text: scenario.title });
+      const heading = el("header", { class: "card-header" }, [
+        el("p", { class: "case-count", text: `Scenario ${index + 1} of ${scenarios.length}` }),
+        title,
+        el("p", { class: "scenario", text: scenario.stem })
+      ]);
+      const instruction = el("p", {
+        class: "instruction",
+        text: "Choose one role for each row. More than one variable can be controlled."
+      });
+      const summary = el("p", { class: "result", role: "status", "aria-atomic": "true", hidden: "" });
+      const rows = scenario.variables.map(([label, answer, why], position) => {
+        const fieldId = `${id}-variable-${position + 1}`;
+        const note = el("p", { class: "row-note", id: `${fieldId}-note`, hidden: "" });
+        const select = el("select", { id: fieldId, "aria-describedby": note.id }, [
+          el("option", { value: "", text: "Choose a role" }),
+          ...roles.map(([value, name]) => el("option", { value, text: name }))
+        ]);
+        const row = el("div", { class: "row" }, [el("label", { for: fieldId, text: label }), select, note]);
+        return { row, select, note, answer, why };
+      });
+      const form = el("form", { class: "answers", "aria-labelledby": title.id }, [
+        instruction, ...rows.map(item => item.row),
+        el("button", { class: "check", type: "submit", text: "Check answers" }), summary
+      ]);
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        let correct = 0;
+        let unanswered = 0;
+        for (const item of rows) {
+          if (!item.select.value) {
+            unanswered += 1;
+            recordResult(item, "missing", "Unanswered. Choose a role for this variable.");
+          } else if (item.select.value === item.answer) {
+            correct += 1;
+            recordResult(item, "correct", `Correct. ${item.why}`);
+          } else {
+            recordResult(item, "retry", `Try again. ${item.why}`);
+          }
+        }
+        const allCorrect = correct === rows.length;
+        if (allCorrect) completed.add(index);
+        else completed.delete(index);
+        summary.dataset.pass = String(allCorrect);
+        summary.hidden = false;
+        summary.textContent = allCorrect
+          ? `All ${rows.length} variables correct.`
+          : `${correct} of ${rows.length} correct${unanswered ? ` · ${unanswered} unanswered` : ""}. Review the rows and check again.`;
+        updateProgress();
+      });
+      for (const item of rows) {
+        item.select.addEventListener("change", () => {
+          item.row.removeAttribute("data-result");
+          item.note.hidden = true;
+          if (!summary.hidden) {
+            summary.dataset.pass = "false";
+            summary.textContent = "Answer changed. Check again.";
+          }
+          if (completed.delete(index)) updateProgress();
+        });
+      }
+      const section = el("section", { id, class: "card", "aria-labelledby": title.id, hidden: "" }, [heading, form]);
+      list.append(section);
+      return { section, title };
+    }
+
+    const cards = scenarios.map(renderScenario);
+    const buttons = scenarios.map((scenario, index) => {
+      const button = el("button", { type: "button", text: String(index + 1), title: scenario.title });
+      button.addEventListener("click", () => showScenario(index, true));
+      nav.append(button);
+      return button;
+    });
+
+    function showScenario(index, moveFocus) {
+      if (index < 0 || index >= cards.length) return;
+      cards[active].section.hidden = true;
+      buttons[active].removeAttribute("aria-current");
+      active = index;
+      cards[active].section.hidden = false;
+      buttons[active].setAttribute("aria-current", "step");
+      previous.disabled = active === 0;
+      next.disabled = active === cards.length - 1;
+      if (moveFocus) cards[active].title.focus();
+    }
+
+    previous.addEventListener("click", () => showScenario(active - 1, true));
+    next.addEventListener("click", () => showScenario(active + 1, true));
+    progress.max = cards.length;
+    showScenario(0, false);
+    updateProgress();
+    practice.hidden = false;
+  </script>
+</body>
+</html>
