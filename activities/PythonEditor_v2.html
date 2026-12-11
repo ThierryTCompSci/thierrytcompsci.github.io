@@ -541,6 +541,40 @@
       .editor-credits summary {
         font-size: 12px;
       }
+      .editor-wrap > #editor,
+      .editor-wrap > .python-code-host {
+        min-height: 220px;
+        max-height: 1600px;
+        resize: none;
+      }
+      #editor-resize-handle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 30px;
+        background: #e9f2ec;
+        border-block: 1px solid #c5d7cd;
+        color: #426050;
+        font-size: 12px;
+        cursor: ns-resize;
+        touch-action: none;
+        user-select: none;
+      }
+      #editor-resize-handle::before {
+        content: '';
+        width: 32px;
+        height: 6px;
+        border-block: 2px solid #718f81;
+      }
+      #editor-resize-handle:hover,
+      #editor-resize-handle.resizing {
+        background: #dbece2;
+      }
+      #editor-resize-handle:focus-visible {
+        outline: 3px solid #db9c32;
+        outline-offset: -3px;
+      }
     </style>
   </head>
   <body>
@@ -588,6 +622,18 @@
             autocomplete="off"
             autocorrect="off"
             wrap="off"></textarea>
+        </div>
+        <div
+          id="editor-resize-handle"
+          role="separator"
+          tabindex="0"
+          aria-label="Resize Python editor vertically"
+          aria-orientation="horizontal"
+          aria-controls="python-code-editor editor"
+          aria-valuemin="220"
+          aria-valuemax="1600"
+          title="Drag up or down, or use the up and down arrow keys.">
+          Drag to resize editor
         </div>
         <div class="editor-actions">
           <div class="run-actions">
@@ -23474,6 +23520,67 @@ THE SOFTWARE.
         new ResizeObserver(() => {
           $('line-numbers').style.height = $('editor').clientHeight + 'px';
         }).observe($('editor'));
+    </script>
+    <script id="editor-vertical-resize">
+      (() => {
+        const handle = document.getElementById('editor-resize-handle');
+        const host = document.getElementById('python-code-editor');
+        const editor = host.hidden ? document.getElementById('editor') : host;
+        const minimum = Number(handle.getAttribute('aria-valuemin'));
+        const maximum = Number(handle.getAttribute('aria-valuemax'));
+        const height = () => Math.round(editor.getBoundingClientRect().height);
+
+        function announceHeight() {
+          const value = height();
+          handle.setAttribute('aria-valuenow', String(value));
+          handle.setAttribute('aria-valuetext', value + ' pixels high');
+        }
+
+        function resize(value) {
+          const pixels = Math.max(minimum, Math.min(maximum, Math.round(value)));
+          editor.style.height = pixels + 'px';
+          if (host.hidden) document.getElementById('line-numbers').style.height = pixels + 'px';
+          announceHeight();
+        }
+
+        let drag = null;
+        handle.addEventListener('pointerdown', (event) => {
+          if (event.button !== 0 || drag) return;
+          event.preventDefault();
+          handle.focus({ preventScroll: true });
+          handle.setPointerCapture(event.pointerId);
+          drag = { id: event.pointerId, y: event.clientY, height: height() };
+          handle.classList.add('resizing');
+        });
+        handle.addEventListener('pointermove', (event) => {
+          if (drag && drag.id === event.pointerId)
+            resize(drag.height + event.clientY - drag.y);
+        });
+        function finishDrag(event) {
+          if (!drag || drag.id !== event.pointerId) return;
+          drag = null;
+          handle.classList.remove('resizing');
+          if (handle.hasPointerCapture(event.pointerId))
+            handle.releasePointerCapture(event.pointerId);
+        }
+        for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+          handle.addEventListener(type, finishDrag);
+
+        handle.addEventListener('keydown', (event) => {
+          const step = event.shiftKey ? 64 : 16;
+          let value;
+          if (event.key === 'ArrowUp') value = height() - step;
+          else if (event.key === 'ArrowDown') value = height() + step;
+          else if (event.key === 'Home') value = minimum;
+          else if (event.key === 'End') value = maximum;
+          else return;
+          event.preventDefault();
+          resize(value);
+        });
+        announceHeight();
+        if (typeof ResizeObserver !== 'undefined')
+          new ResizeObserver(announceHeight).observe(editor);
+      })();
     </script>
   </body>
 </html>
